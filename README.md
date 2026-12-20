@@ -4,11 +4,14 @@ A browser-based 16×16 pixel art editor built purely with **Vanilla HTML5, CSS3,
 
 ## Live Demo
 
-- **Live Site:** _(Add your deployed GitHub Pages / Netlify / Vercel URL here)_
+- **Live Site:** https://jeel-vaishnav.github.io/pixelreplay/
+- **Source Repository:** https://github.com/Jeel-Vaishnav/pixelreplay
 
 ## Preview
 
-_(Add screenshots or a short screen recording / GIF of painting and Time-Lapse Replay here.)_
+![PixelReplay 16×16 Pixel Art Studio](preview.png)
+
+> Tip: Replace `preview.png` with a short GIF or screen recording if you want to showcase Time-Lapse Replay in motion.
 
 ## Features
 
