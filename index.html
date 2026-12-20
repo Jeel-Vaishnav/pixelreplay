@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelReplay — 16×16 Pixel Art Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ====================================================================
+         FULL-WIDTH STUDIO HEADER
+         ==================================================================== -->
+    <header class="topbar">
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="30" height="30" fill="currentColor">
+            <rect x="4" y="3" width="6" height="6" rx="1"/>
+            <rect x="11" y="3" width="6" height="6" rx="1"/>
+            <rect x="18" y="6" width="6" height="6" rx="1"/>
+            <rect x="11" y="10" width="6" height="6" rx="1"/>
+            <rect x="4" y="10" width="6" height="6" rx="1"/>
+            <rect x="4" y="17" width="6" height="6" rx="1"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">PixelReplay</h1>
+            <span class="studio-pill">STUDIO</span>
+          </div>
+          <p class="brand-subtitle">16×16 DOM PIXEL ART STUDIO</p>
+        </div>
+      </div>
+
+      <!-- Center Primary Actions -->
+      <div class="topbar-center">
+        <button id="replayBtn" class="btn btn-replay" type="button" title="Replay artwork from blank grid (Space)">
+          <svg id="replayBtnIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span id="replayBtnLabel">Replay</span>
+          <span class="key-pill">Space</span>
+        </button>
+
+        <div class="speed-group" role="group" aria-label="Replay speed">
+          <button class="speed-btn active" type="button" data-speed="1" aria-pressed="true">1x</button>
+          <button class="speed-btn" type="button" data-speed="2" aria-pressed="false">2x</button>
+          <button class="speed-btn" type="button" data-speed="4" aria-pressed="false">4x</button>
+        </div>
+
+        <button id="exportBtn" class="btn" type="button" title="Download artwork as 512×512 PNG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export PNG</span>
+        </button>
+
+        <button id="clearBtn" class="btn btn-danger" type="button" title="Clear entire canvas and history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+          <span>Clear Board</span>
+        </button>
+      </div>
+
+      <!-- Right Utility Controls -->
+      <div class="topbar-right">
+        <div class="icon-group">
+          <button id="quickUndoBtn" class="icon-btn" type="button" disabled title="Undo (Ctrl+Z)" aria-label="Quick Undo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 14 4 9 9 4"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+          </button>
+          <button id="quickRedoBtn" class="icon-btn" type="button" disabled title="Redo (Ctrl+Y)" aria-label="Quick Redo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 14 20 9 15 4"/>
+              <path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+            </svg>
+          </button>
+        </div>
+
+        <button id="quickGridBtn" class="icon-btn is-active" type="button" title="Toggle Gridlines" aria-label="Toggle Gridlines" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+        </button>
+
+        <div class="status-avatar" title="Local Auto-Save Active" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         MAIN WORKSPACE
+         ==================================================================== -->
+    <main class="workspace">
+      <!-- Left Sidebar Panel -->
+      <aside class="panel" aria-label="Drawing tools and color palette">
+        <!-- Tools -->
+        <section>
+          <div class="section-label">
+            <span>Tools</span>
+            <span>Keys: B • E • G • I</span>
+          </div>
+          <div class="tool-grid" id="toolGroup" role="group" aria-label="Drawing tools">
+            <button class="tool-btn active" type="button" data-tool="brush" title="Brush (B)" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+              </svg>
+              <span>Brush</span>
+              <span class="kbd-hint">B</span>
+            </button>
+
+            <button class="tool-btn" type="button" data-tool="eraser" title="Eraser (E)" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 20H7L3 16a2 2 0 0 1 0-2.83l9.9-9.9a2 2 0 0 1 2.83 0l5.44 5.44a2 2 0 0 1 0 2.83L14 18.7"/>
+              </svg>
+              <span>Eraser</span>
+              <span class="kbd-hint">E</span>
+            </button>
+
+            <button class="tool-btn" type="button" data-tool="fill" title="Flood Fill (G)" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/>
+                <path d="M5 2l5 5"/>
+                <path d="M2 13h15"/>
+                <path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4z"/>
+              </svg>
+              <span>Fill</span>
+              <span class="kbd-hint">G</span>
+            </button>
+
+            <button class="tool-btn" type="button" data-tool="eyedropper" title="Color Picker (I)" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 22l1-1h3l9-9"/>
+                <path d="M3 21v-3l9-9"/>
+                <path d="M15 6l3-3a2.12 2.12 0 0 1 3 3l-3 3"/>
+                <path d="M12 3l9 9"/>
+              </svg>
+              <span>Pick</span>
+              <span class="kbd-hint">I</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- History -->
+        <section class="section-divider">
+          <div class="section-label">
+            <span>History</span>
+            <span>Ctrl+Z / Ctrl+Y</span>
+          </div>
+          <div class="history-row">
+            <button id="undoBtn" class="btn history-btn" type="button" disabled title="Undo last stroke (Ctrl+Z)">
+              <span class="history-btn-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 14 4 9 9 4"/>
+                  <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+                </svg>
+                <span>Undo</span>
+              </span>
+              <span id="undoCount" class="badge">0</span>
+            </button>
+
+            <button id="redoBtn" class="btn history-btn" type="button" disabled title="Redo stroke (Ctrl+Y)">
+              <span class="history-btn-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 14 20 9 15 4"/>
+                  <path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+                </svg>
+                <span>Redo</span>
+              </span>
+              <span id="redoCount" class="badge">0</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Color Palette -->
+        <section class="section-divider">
+          <div class="section-label">
+            <span>Color Palette</span>
+            <span>16 Swatches</span>
+          </div>
+
+          <label class="custom-color-row" for="customColorInput">
+            <span class="color-input-wrap">
+              <input id="customColorInput" type="color" value="#38bdf8" aria-label="Custom color picker" />
+            </span>
+            <span class="color-meta">
+              <span id="colorHexLabel" class="color-hex">#38BDF8</span>
+              <span class="color-caption">Click to pick custom color</span>
+            </span>
+            <svg class="color-picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 22l1-1h3l9-9"/>
+              <path d="M3 21v-3l9-9"/>
+              <path d="M15 6l3-3a2.12 2.12 0 0 1 3 3l-3 3"/>
+              <path d="M12 3l9 9"/>
+            </svg>
+          </label>
+
+          <div id="paletteGrid" class="palette-grid" role="group" aria-label="Preset color swatches"></div>
+        </section>
+
+        <!-- Show Gridlines Pill Switch -->
+        <div class="toggle-row">
+          <span>Show Gridlines</span>
+          <button
+            id="gridToggleBtn"
+            class="pill-switch is-on"
+            type="button"
+            role="switch"
+            aria-checked="true"
+            aria-label="Toggle gridlines"
+          >
+            <span id="gridToggleText" class="pill-switch-text">On</span>
+            <span class="pill-switch-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Stage Panel -->
+      <section class="stage-panel" aria-label="16 by 16 pixel canvas">
+        <!-- Interactive Timeline Status Bar -->
+        <div id="replayBar" class="replay-bar">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="replayStatusText" class="replay-status-text">Ready to paint</span>
+
+          <div
+            id="progressTrack"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Replay progress"
+            aria-valuemin="0"
+            aria-valuemax="0"
+            aria-valuenow="0"
+          >
+            <div id="replayProgressFill" class="progress-fill"></div>
+            <div id="replayProgressThumb" class="progress-thumb"></div>
+          </div>
+
+          <div class="timeline-controls">
+            <button id="miniPlayBtn" class="mini-ctrl-btn" type="button" title="Play / Resume Replay" aria-label="Play Replay">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+            <button id="miniPauseBtn" class="mini-ctrl-btn" type="button" disabled title="Pause Replay" aria-label="Pause Replay">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1"/>
+                <rect x="14" y="5" width="4" height="14" rx="1"/>
+              </svg>
+            </button>
+          </div>
+
+          <span id="replayStepCounter" class="step-counter">0 / 0</span>
+        </div>
+
+        <!-- 16×16 Interactive DOM Grid -->
+        <div id="gridFrame" class="grid-frame">
+          <div
+            id="pixelGrid"
+            class="pixel-grid show-gridlines"
+            role="group"
+            aria-label="16 by 16 pixel art drawing canvas"
+          ></div>
+        </div>
+
+        <!-- Telemetry Footer -->
+        <div class="telemetry">
+          <div class="telemetry-group">
+            <span id="coordReadout">POS: --, --</span>
+            <span class="telemetry-dot">•</span>
+            <span id="strokeReadout">STROKES: 0</span>
+            <span class="telemetry-dot">•</span>
+            <span>GRID: 16×16</span>
+          </div>
+          <span class="save-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+            </svg>
+            <span id="saveReadout">AUTO-SAVED</span>
+          </span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
